@@ -43,73 +43,71 @@ export default async function Image({
       : description;
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        padding: "84px 104px",
+        background: PAPER,
+        color: INK,
+        fontFamily: "Inter",
+      }}
+    >
       <div
         style={{
-          width: "100%",
-          height: "100%",
           display: "flex",
-          flexDirection: "column",
-          padding: "84px 104px",
-          background: PAPER,
-          color: INK,
-          fontFamily: "Inter",
+          fontSize: 26,
+          fontWeight: 500,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          color: MUTED,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            fontSize: 26,
-            fontWeight: 500,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: MUTED,
-          }}
-        >
-          Writing
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            marginTop: 36,
-            maxWidth: 980,
-            fontSize: titleSize,
-            fontWeight: 500,
-            lineHeight: 1.15,
-            color: INK,
-          }}
-        >
-          {title}
-        </div>
-
-        {shortDescription ? (
-          <div
-            style={{
-              display: "flex",
-              marginTop: 28,
-              maxWidth: 900,
-              fontSize: 30,
-              lineHeight: 1.5,
-              color: MUTED,
-            }}
-          >
-            {shortDescription}
-          </div>
-        ) : null}
-
-        <div
-          style={{
-            display: "flex",
-            marginTop: "auto",
-            fontSize: 26,
-            color: MUTED,
-          }}
-        >
-          {CONFIG.name}
-        </div>
+        Writing
       </div>
-    ),
+
+      <div
+        style={{
+          display: "flex",
+          marginTop: 36,
+          maxWidth: 980,
+          fontSize: titleSize,
+          fontWeight: 500,
+          lineHeight: 1.15,
+          color: INK,
+        }}
+      >
+        {title}
+      </div>
+
+      {shortDescription ? (
+        <div
+          style={{
+            display: "flex",
+            marginTop: 28,
+            maxWidth: 900,
+            fontSize: 30,
+            lineHeight: 1.5,
+            color: MUTED,
+          }}
+        >
+          {shortDescription}
+        </div>
+      ) : null}
+
+      <div
+        style={{
+          display: "flex",
+          marginTop: "auto",
+          fontSize: 26,
+          color: MUTED,
+        }}
+      >
+        {CONFIG.name}
+      </div>
+    </div>,
     {
       ...size,
       fonts: [

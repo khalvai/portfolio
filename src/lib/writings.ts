@@ -4,12 +4,12 @@ import matter from "gray-matter";
 import { cache } from "react";
 
 /**
- * The writing content lives outside this repo, so the path is absolute by
- * default. Override it with WRITINGS_DIR when building somewhere else.
+ * Posts are vendored into this repo so the build works anywhere (Cloudflare
+ * included). `pnpm sync:writings` refreshes them from the source folder.
+ * Override the location with WRITINGS_DIR if you need to read them in place.
  */
 const WRITINGS_DIR =
-  process.env.WRITINGS_DIR ??
-  "/home/khalvai/Programming/Portfolio/src/content/writing";
+  process.env.WRITINGS_DIR ?? path.join(process.cwd(), "src/content/writing");
 
 export type Writing = {
   slug: string;
@@ -97,10 +97,24 @@ export const getAllWritings = cache(async (): Promise<Writing[]> => {
     files = await findMarkdownFiles(WRITINGS_DIR);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return [];
+      // Returning an empty list here would silently produce a site with no
+      // posts, and static export then fails on the OG image route with a
+      // confusing "empty array from generateStaticParams()" error. Fail with
+      // the actual cause instead.
+      throw new Error(
+        `Writing content directory not found: ${WRITINGS_DIR}. ` +
+          `Run "pnpm sync:writings" or set WRITINGS_DIR.`,
+      );
     }
 
     throw error;
+  }
+
+  if (files.length === 0) {
+    throw new Error(
+      `No markdown files found in ${WRITINGS_DIR}. ` +
+        `Run "pnpm sync:writings" or set WRITINGS_DIR.`,
+    );
   }
 
   const writings = await Promise.all(
