@@ -4,9 +4,8 @@ import matter from "gray-matter";
 import { cache } from "react";
 
 /**
- * Posts are vendored into this repo so the build works anywhere (Cloudflare
- * included). `pnpm sync:writings` refreshes them from the source folder.
- * Override the location with WRITINGS_DIR if you need to read them in place.
+ * Posts live in this repo, in src/content/writing; this is their only home.
+ * Override the location with WRITINGS_DIR if you need to read them elsewhere.
  */
 const WRITINGS_DIR =
   process.env.WRITINGS_DIR ?? path.join(process.cwd(), "src/content/writing");
@@ -103,7 +102,7 @@ export const getAllWritings = cache(async (): Promise<Writing[]> => {
       // the actual cause instead.
       throw new Error(
         `Writing content directory not found: ${WRITINGS_DIR}. ` +
-          `Run "pnpm sync:writings" or set WRITINGS_DIR.`,
+          `Add posts to src/content/writing or set WRITINGS_DIR.`,
       );
     }
 
@@ -113,7 +112,7 @@ export const getAllWritings = cache(async (): Promise<Writing[]> => {
   if (files.length === 0) {
     throw new Error(
       `No markdown files found in ${WRITINGS_DIR}. ` +
-        `Run "pnpm sync:writings" or set WRITINGS_DIR.`,
+        `Add posts to src/content/writing or set WRITINGS_DIR.`,
     );
   }
 
