@@ -103,8 +103,6 @@ export default function TextSpotlightEffect() {
   return (
     <section>
       <div className="mx-auto w-[90%] max-w-[500px] py-[20vh] text-center">
-        <p style={textStyle}> My growth path</p>
-
         {steps.map((line, index) => (
           <SpotlightLine key={line.title} direction={index % 2 === 0 ? -1 : 1}>
             <a href={line.href} target="_blank" rel="noopener noreferrer">

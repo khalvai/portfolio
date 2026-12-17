@@ -22,6 +22,7 @@ export type Step = {
   href?: string;
 };
 export const steps: Step[] = [
+  { title: "AI usage and how to verify the output" },
   {
     title: "System Thinking",
     href: "https://www.youtube.com/watch?v=XL_lOoomRTA",
@@ -59,7 +60,7 @@ export const steps: Step[] = [
 // markdown, links kept; the share card draws it too. One source, so they all
 // say the same thing.
 export const BIO: (string | { text: string; href: string })[] = [
-  "Every one has a story, and here is mein ",
+  "Everyone has a growth story, and here is mine ",
 ];
 
 type Config = {
