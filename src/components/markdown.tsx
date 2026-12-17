@@ -1,5 +1,15 @@
-import ReactMarkdown, { type Components } from "react-markdown";
+import { MarkdownAsync, type Components } from "react-markdown";
+import rehypePrettyCode, { type Options } from "rehype-pretty-code";
 import remarkGfm from "remark-gfm";
+
+// Code is highlighted at build time (the site is a static export), so no
+// highlighter ships to the browser. Each token carries both themes' colours as
+// --shiki-light / --shiki-dark; globals.css picks one by the page's theme. The
+// box keeps the site's own fill rather than the theme's background.
+const prettyCode: Options = {
+  theme: { light: "vitesse-light", dark: "vitesse-dark" },
+  keepBackground: false,
+};
 
 const components: Components = {
   h1: ({ children }) => (
@@ -54,16 +64,23 @@ const components: Components = {
     </blockquote>
   ),
   hr: () => <hr className="my-10 border-muted-foreground" />,
-  pre: ({ children }) => (
-    <pre className="mt-6 overflow-x-auto rounded-lg border border-[hsl(var(--foreground)/0.15)] bg-secondary p-4 text-[0.85rem] leading-relaxed">
+  pre: ({ node: _node, children, ...props }) => (
+    <pre
+      {...props}
+      className="mt-6 overflow-x-auto rounded-lg border border-[hsl(var(--foreground)/0.15)] bg-secondary p-4 text-[0.85rem] leading-relaxed"
+    >
       {children}
     </pre>
   ),
-  code: ({ className, children }) => {
-    const isBlock = className?.includes("language-");
-
-    if (isBlock) {
-      return <code className={`${className} font-mono`}>{children}</code>;
+  code: ({ node: _node, children, ...props }) => {
+    // rehype-pretty-code marks the code it highlighted with data-language;
+    // everything else is inline code.
+    if ("data-language" in props) {
+      return (
+        <code {...props} className="font-mono">
+          {children}
+        </code>
+      );
     }
 
     return (
@@ -100,10 +117,14 @@ const components: Components = {
   ),
 };
 
-export function Markdown({ content }: { content: string }) {
+export async function Markdown({ content }: { content: string }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+    <MarkdownAsync
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[[rehypePrettyCode, prettyCode]]}
+      components={components}
+    >
       {content}
-    </ReactMarkdown>
+    </MarkdownAsync>
   );
 }

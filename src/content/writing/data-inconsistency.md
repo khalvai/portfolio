@@ -16,10 +16,12 @@ image: ""
 What is wrong with these two lines of code?
 
 ```ts
-const order = await this.prisma.order.create({data:...})
-const payment = await this.prisma.payment.update({data:{
-    status: "SUCCEED"
-}})
+const order = await this.prisma.order.create({ data: ... });
+const payment = await this.prisma.payment.update({
+  data: {
+    status: "SUCCEED",
+  },
+});
 ```
 
 ### Issues Identified
@@ -37,13 +39,13 @@ This can be fixed by introducing a proper transaction encompassing both data cha
 
 ```ts
 const result = await this.prisma.$transaction(async (tx) => {
-    const order = await tx.order.create({data: ...})
-    const payment = await tx.payment.update({
-        where: { id: paymentId },
-        data: { status: "SUCCEED" }
-    })
-    return { order, payment }
-})
+  const order = await tx.order.create({ data: ... });
+  const payment = await tx.payment.update({
+    where: { id: paymentId },
+    data: { status: "SUCCEED" },
+  });
+  return { order, payment };
+});
 ```
 
 ## Complex Scenarios: Cross-Service Operations
@@ -51,8 +53,10 @@ const result = await this.prisma.$transaction(async (tx) => {
 However, it is not always this easy to solve the problem:
 
 ```ts
-const invitation = await this.prisma.invitation.create({data: ...})
-await this.mailingService.sendInvitation({data})
+const invitation = await this.prisma.invitation.create({
+  data: ...,
+});
+await this.mailingService.sendInvitation({ data });
 ```
 
 ### The Challenge
@@ -73,12 +77,14 @@ Simply ignore the problem and let the user fix it by requesting again.
 
 ```ts
 // User can retry if email fails
-const invitation = await this.prisma.invitation.create({data: ...})
+const invitation = await this.prisma.invitation.create({
+  data: ...,
+});
 try {
-    await this.mailingService.sendInvitation({data})
+  await this.mailingService.sendInvitation({ data });
 } catch (error) {
-    // Log error but don't fail the operation
-    console.error('Failed to send invitation email:', error)
+  // Log error but don't fail the operation
+  console.error("Failed to send invitation email:", error);
 }
 ```
 
@@ -90,9 +96,11 @@ Arrange the business logic in a way that there is no need for transactional beha
 
 ```ts
 // Only create invitation after email is sent
-const emailSent = await this.mailingService.sendInvitation({data})
+const emailSent = await this.mailingService.sendInvitation({
+  data,
+});
 if (emailSent) {
-    await this.prisma.invitation.create({data: ...})
+  await this.prisma.invitation.create({ data: ... });
 }
 ```
 
@@ -108,36 +116,39 @@ The Inbox and Outbox pattern provides a reliable way to handle cross-service ope
 ```ts
 // Outbox Pattern - Publishing events
 await this.prisma.$transaction(async (tx) => {
-    const invitation = await tx.invitation.create({data: ...})
+  const invitation = await tx.invitation.create({ data: ... });
 
-    // Store the event in the outbox table
-    await tx.outboxEvent.create({
-        data: {
-            eventType: 'INVITATION_CREATED',
-            payload: { invitationId: invitation.id, email: invitation.email },
-            processed: false
-        }
-    })
-})
+  // Store the event in the outbox table
+  await tx.outboxEvent.create({
+    data: {
+      eventType: "INVITATION_CREATED",
+      payload: {
+        invitationId: invitation.id,
+        email: invitation.email,
+      },
+      processed: false,
+    },
+  });
+});
 
 // Separate process handles outbox events
-async processOutboxEvents() {
-    const events = await this.prisma.outboxEvent.findMany({
-        where: { processed: false }
-    })
+async function processOutboxEvents() {
+  const events = await this.prisma.outboxEvent.findMany({
+    where: { processed: false },
+  });
 
-    for (const event of events) {
-        try {
-            await this.mailingService.sendInvitation(event.payload)
-            await this.prisma.outboxEvent.update({
-                where: { id: event.id },
-                data: { processed: true }
-            })
-        } catch (error) {
-            // Event remains unprocessed for retry
-            console.error('Failed to process outbox event:', error)
-        }
+  for (const event of events) {
+    try {
+      await this.mailingService.sendInvitation(event.payload);
+      await this.prisma.outboxEvent.update({
+        where: { id: event.id },
+        data: { processed: true },
+      });
+    } catch (error) {
+      // Event remains unprocessed for retry
+      console.error("Failed to process outbox event:", error);
     }
+  }
 }
 ```
 
@@ -157,16 +168,16 @@ Use distributed transactions as a last resort due to their overhead and complexi
 ```ts
 // Example using Saga pattern
 async function createInvitationWithEmail(data) {
-  const saga = new InvitationSaga()
+  const saga = new InvitationSaga();
 
   try {
     await saga.execute([
       () => this.prisma.invitation.create({ data }),
-      () => this.mailingService.sendInvitation({ data })
-    ])
+      () => this.mailingService.sendInvitation({ data }),
+    ]);
   } catch (error) {
-    await saga.compensate() // Rollback all operations
-    throw error
+    await saga.compensate(); // Rollback all operations
+    throw error;
   }
 }
 ```

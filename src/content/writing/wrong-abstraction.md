@@ -18,10 +18,10 @@ In the NestJS ecosystem, developers tend to write interfaces like:
 
 ```ts
 export interface Order {
-  id: number
-  totalPrice: Decimal
-  createdAt: Date
-  updatedAt: Date
+  id: number;
+  totalPrice: Decimal;
+  createdAt: Date;
+  updatedAt: Date;
 }
 ```
 
@@ -31,7 +31,7 @@ Then for UI purposes, they have to introduce other interfaces:
 
 ```ts
 export interface OrderWithItems extends Order {
-  items: { productId: number }[]
+  items: { productId: number }[];
 }
 ```
 
@@ -65,16 +65,16 @@ Abstractions should represent business concepts, not data structures.
 
 ```ts
 export interface UserRepository {
-  findById(id: UserId): Promise<User | null>
-  save(user: User): Promise<void>
-  findByEmail(email: Email): Promise<User | null>
+  findById(id: UserId): Promise<User | null>;
+  save(user: User): Promise<void>;
+  findByEmail(email: Email): Promise<User | null>;
 }
 
 export class User {
   constructor(
     private readonly id: UserId,
     private readonly email: Email,
-    private readonly profile: UserProfile
+    private readonly profile: UserProfile,
   ) {}
 
   changeEmail(newEmail: Email): void {
@@ -93,14 +93,19 @@ Abstractions should define what services can do, not what data they contain.
 
 ```ts
 export interface PaymentService {
-  processPayment(amount: Money, method: PaymentMethod): Promise<PaymentResult>
-  refundPayment(paymentId: PaymentId): Promise<RefundResult>
+  processPayment(
+    amount: Money,
+    method: PaymentMethod,
+  ): Promise<PaymentResult>;
+  refundPayment(paymentId: PaymentId): Promise<RefundResult>;
 }
 
-
 export interface NotificationService {
-  sendEmail(to: EmailAddress, template: EmailTemplate): Promise<void>
-  sendSms(to: PhoneNumber, message: string): Promise<void>
+  sendEmail(
+    to: EmailAddress,
+    template: EmailTemplate,
+  ): Promise<void>;
+  sendSms(to: PhoneNumber, message: string): Promise<void>;
 }
 ```
 
@@ -109,16 +114,17 @@ export interface NotificationService {
 Abstractions should define interfaces between your application and external systems.
 
 ```ts
-
 export interface EmailProvider {
-  send(template: EmailTemplate, recipient: EmailAddress): Promise<EmailResult>
+  send(
+    template: EmailTemplate,
+    recipient: EmailAddress,
+  ): Promise<EmailResult>;
 }
 
-
 export interface OrderRepository {
-  save(order: Order): Promise<void>
-  findById(id: OrderId): Promise<Order | null>
-  findByCustomerId(customerId: CustomerId): Promise<Order[]>
+  save(order: Order): Promise<void>;
+  findById(id: OrderId): Promise<Order | null>;
+  findByCustomerId(customerId: CustomerId): Promise<Order[]>;
 }
 ```
 
@@ -132,7 +138,7 @@ export class Order {
     private readonly id: OrderId,
     private readonly customerId: CustomerId,
     private readonly items: OrderItem[],
-    private readonly status: OrderStatus
+    private readonly status: OrderStatus,
   ) {}
 
   addItem(item: OrderItem): void {
@@ -155,7 +161,7 @@ export class Order {
 export class Email {
   constructor(private readonly value: string) {
     if (!this.isValid(value)) {
-      throw new InvalidEmailError(value)
+      throw new InvalidEmailError(value);
     }
   }
 
@@ -164,21 +170,21 @@ export class Email {
   }
 
   toString(): string {
-    return this.value
+    return this.value;
   }
 }
 
 export class Money {
   constructor(
     private readonly amount: number,
-    private readonly currency: Currency
+    private readonly currency: Currency,
   ) {}
 
   add(other: Money): Money {
     if (this.currency !== other.currency) {
-      throw new CurrencyMismatchError()
+      throw new CurrencyMismatchError();
     }
-    return new Money(this.amount + other.amount, this.currency)
+    return new Money(this.amount + other.amount, this.currency);
   }
 }
 ```
@@ -187,17 +193,17 @@ export class Money {
 
 ```ts
 export type OrderSummary = {
-  id: string
-  total: number
-  status: string
-  createdAt: Date
-}
+  id: string;
+  total: number;
+  status: string;
+  createdAt: Date;
+};
 
 export type ApiError = {
-  code: string
-  message: string
-  details?: Record<string, unknown>
-}
+  code: string;
+  message: string;
+  details?: Record<string, unknown>;
+};
 ```
 
 ## Best Practices

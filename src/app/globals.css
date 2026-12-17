@@ -298,3 +298,17 @@
         transform: translateY(2px);
     }
 }
+
+/* Highlighted code (rehype-pretty-code, see components/markdown.tsx). Each
+   token carries both themes' colours; the page's theme picks one. */
+@layer components {
+    [data-rehype-pretty-code-figure] code,
+    [data-rehype-pretty-code-figure] code span {
+        color: var(--shiki-light);
+    }
+
+    .dark [data-rehype-pretty-code-figure] code,
+    .dark [data-rehype-pretty-code-figure] code span {
+        color: var(--shiki-dark);
+    }
+}

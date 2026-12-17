@@ -15,35 +15,33 @@ Let say we have a method called sendOTP() which talks with our sms provider in i
 
 
 ```ts
-//application layer
-
-await sendOtp()
+// application layer
+await sendOTP();
 ```
 
 ```ts
-  
 // infrastructure layer
-async function sendOTP(data:{...}) {
+async function sendOTP(data: { ... }) {
+  // Talk to third party to send the template
+  const response = await fetch(
+    "https://your-third-party-sms-provider.com/send",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        to: data.phoneNumber,
+        template: "Your verification code is {{otp}}",
+      }),
+    },
+  );
 
-//  Talk to third party to send the template
+  if (!response.ok) {
+    throw new Error("Failed to send OTP");
+  }
 
-const data = await fetch({
-	url: "https://your-third-party-sms-provider.com/send",
-	method: "POST",
-	body: JSON.stringify({
-	to: phoneNumber,
-	template: "Your verification code is {{otp}}",
-});
-  
-	if (!data.ok) {
-		throw new Error("Failed to send OTP");	
-	}
-
-    return {
-        success: true,    
-        message: "OTP sent successfully",
-        };
-
+  return {
+    success: true,
+    message: "OTP sent successfully",
+  };
 }
 ```
 
@@ -58,13 +56,11 @@ This policy should be in application layer, not in infrastructure, so what shoul
 ```ts
 // application layer
 try {
-await sendOtp()
-} catch(err)(
-
-// Invalidate otp
-
-  throw err
-)
+  await sendOTP();
+} catch (err) {
+  // Invalidate otp
+  throw err;
+}
 ```
 
 - In this approach, we are catching and rethrowing the same error
@@ -75,7 +71,8 @@ await sendOtp()
 ## 2. Use of result pattern
  -  lets say we have this simple interface as Result pattern:
  ```ts
- export type Result<V, E > = { failed: true; error: E } | { failed: false; value: V }
+ export type Result<V, E> =
+   { failed: true; error: E } | { failed: false; value: V };
  ```
  
  - It simply says, you can have two possible type, 
@@ -86,40 +83,31 @@ await sendOtp()
 - Now with this interface, we have this:
 
 ```ts
- type Result<V, E> =
+type Result<V, E> =
+  | { failed: true; error: E }
+  | { failed: false; value: V };
 
-| { failed: true; error: E }
+async function sendOTP(
+  data: { ... },
+): Promise<Result<string, Error>> {
+  try {
+    // Talk to third party to send the template
+    const response = await fetch(/* same request as above */);
 
-| { failed: false; value: V };
+    // Check the error of this party (400, 404, 5xx___)
+    if (!response.ok) {
+      const errorData = await response.json();
+      return {
+        failed: true,
+        error: new Error(errorData.message),
+      };
+    }
 
-  
-
-async function SendOTP(data:{...}): Promise<Result<string, Error>> {
-
-try {
-
-// Talk to third party to send the template
-
-const response = await fetch();
- 
- // check the error of this party (400,404,5**...)
-	if (!response.ok) {
-	
-	const errorData = await response.json();
-	
-	return { failed: true, error: new Error(errorData.message) };
-	
-	}
-	
-	return { failed: false, value: "OTP Sent." };
-	
-	} catch (err) {
-	
-	// If we had a network issue
-	return { failed: true, error: new Error(err) };
-
-	}
-
+    return { failed: false, value: "OTP sent." };
+  } catch (err) {
+    // If we had a network issue
+    return { failed: true, error: new Error(String(err)) };
+  }
 }
 ```
 
@@ -130,15 +118,12 @@ Now the beauty part is that, we can differentiate the network errors and third p
 
 ```ts
 // application layer
+const result = await sendOTP({ ... });
 
-const result= await SendOTP({...})
-  
-    if(result.failed){
-	// invalidate the otp
-	
-        throw result.error
-    }
-
+if (result.failed) {
+  // Invalidate the otp
+  throw result.error;
+}
 ```
 
 
